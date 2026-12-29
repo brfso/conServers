@@ -67,5 +67,7 @@ shellcheck -x lib/*.sh tests/*.bats
 
 Test fixtures must contain fictitious data only.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull request workflow.
+
 ## toDO
 To view,  report bug or request new features, use: https://github.com/brfso/conServers/issues
