@@ -55,6 +55,33 @@ For troubleshoot use:
 $ bash -x conserver.sh [option]
 ```
 
+## Inventory
+
+Starting with 0.2.0, servers come from a local CSV file in the layout of the team spreadsheet:
+
+| Column | Required | Description |
+| --- | --- | --- |
+| `Conta nuvem` | yes | Cloud account, used to pick the SSH key |
+| `Nome do servidor` | yes | Server name shown in the menu |
+| `cliente` | yes | Client, used to group servers |
+| `env` | yes | Environment: `PRD`, `QAS` or `DEV` |
+| `user` | yes | SSH user |
+| `Endereço` | yes | IPv4, IPv6 or hostname |
+| `port` | no | SSH port, 22 when absent or empty |
+| `ssh_key` | no | SSH key for this server |
+
+Columns are matched by header name, in any order, and the names can be changed in the config. Rows with invalid values are skipped with a warning that shows only the line number.
+
+Files, all under `~/.config/conservers/` (see `examples/`):
+
+- `servers.csv`: the inventory. It must not be readable by other users: `chmod 600 servers.csv`.
+- `config`: optional settings, see `examples/config`.
+- `keys`: optional SSH key per cloud account, one `<account> <key path>` pair per line.
+
+The SSH key for a server comes from its `ssh_key` column, then from the `keys` file, then from `CONSERVERS_SSH_KEY` (default `~/.ssh/id_rsa`).
+
+The inventory holds client data, so never commit it: `.gitignore` excludes every `*.csv` except the fictitious examples and test fixtures.
+
 ## Development
 
 Unit tests use [bats-core](https://github.com/bats-core/bats-core) and run on every pull request through GitHub Actions on Linux and macOS.
@@ -62,7 +89,7 @@ Unit tests use [bats-core](https://github.com/bats-core/bats-core) and run on ev
 ```
 brew install bats-core shellcheck   # or: sudo apt-get install bats shellcheck
 bats tests/
-shellcheck -x lib/*.sh tests/*.bats
+shellcheck -x lib/*.sh tests/*.bats examples/config
 ```
 
 Test fixtures must contain fictitious data only.

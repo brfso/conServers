@@ -1,0 +1,29 @@
+# shellcheck shell=bash
+#
+# conServers configuration. Copy it to ~/.config/conservers/config.
+# Every setting is optional; the values below are the defaults.
+
+# Local inventory, in the spreadsheet layout. Keep it private (chmod 600).
+# CONSERVERS_INVENTORY="$HOME/.config/conservers/servers.csv"
+
+# SSH key per cloud account, one "<account> <key path>" pair per line.
+# CONSERVERS_KEYS_FILE="$HOME/.config/conservers/keys"
+
+# Key used when neither the inventory nor the keys file sets one.
+# CONSERVERS_SSH_KEY="$HOME/.ssh/id_rsa"
+
+# Port used when the inventory has no port column or an empty value.
+# CONSERVERS_DEFAULT_PORT=22
+
+# Environments accepted in the env column, separated by spaces.
+# CONSERVERS_ALLOWED_ENVS="PRD QAS DEV"
+
+# Inventory header names, matched case-insensitively.
+# CONSERVERS_COL_CLOUD_ACCOUNT="Conta nuvem"
+# CONSERVERS_COL_NAME="Nome do servidor"
+# CONSERVERS_COL_CLIENT="cliente"
+# CONSERVERS_COL_ENV="env"
+# CONSERVERS_COL_USER="user"
+# CONSERVERS_COL_ADDRESS="Endereço"
+# CONSERVERS_COL_PORT="port"
+# CONSERVERS_COL_SSH_KEY="ssh_key"

@@ -12,7 +12,7 @@ setup() {
   # shellcheck source=../lib/inventory.sh
   source "$BATS_TEST_DIRNAME/../lib/inventory.sh"
   FIXTURES="$BATS_TEST_DIRNAME/fixtures"
-  TAB=$'\t'
+  FS=$INVENTORY_FS
 }
 
 # "! cmd" does not fail a bats test under set -e, so assert failure explicitly.
@@ -123,51 +123,69 @@ refute() {
   run inventory_load "$FIXTURES/valid.csv"
   [ "$status" -eq 0 ]
   [ "${#lines[@]}" -eq 4 ]
-  [ "${lines[0]}" = "ACME${TAB}PRD${TAB}acme-app-back-prd, node 2${TAB}ec2-user${TAB}203.0.113.11${TAB}22${TAB}ops@acme-cloud.example" ]
-  [ "${lines[1]}" = "ACME${TAB}PRD${TAB}acme-app-front-prd${TAB}ec2-user${TAB}203.0.113.10${TAB}22${TAB}ops@acme-cloud.example" ]
-  [ "${lines[2]}" = "Globex${TAB}DEV${TAB}globex-api-dev${TAB}vapp${TAB}api.dev.globex.example${TAB}22${TAB}dev@globex.example" ]
-  [ "${lines[3]}" = "Globex${TAB}QAS${TAB}globex-db-qas${TAB}ubuntu${TAB}198.51.100.20${TAB}22${TAB}dev@globex.example" ]
+  [ "${lines[0]}" = "ACME${FS}PRD${FS}acme-app-back-prd, node 2${FS}ec2-user${FS}203.0.113.11${FS}22${FS}ops@acme-cloud.example${FS}" ]
+  [ "${lines[1]}" = "ACME${FS}PRD${FS}acme-app-front-prd${FS}ec2-user${FS}203.0.113.10${FS}22${FS}ops@acme-cloud.example${FS}" ]
+  [ "${lines[2]}" = "Globex${FS}DEV${FS}globex-api-dev${FS}vapp${FS}api.dev.globex.example${FS}22${FS}dev@globex.example${FS}" ]
+  [ "${lines[3]}" = "Globex${FS}QAS${FS}globex-db-qas${FS}ubuntu${FS}198.51.100.20${FS}22${FS}dev@globex.example${FS}" ]
 }
 
 @test "inventory_load maps columns by header name, not position" {
   run inventory_load "$FIXTURES/reordered.csv"
   [ "$status" -eq 0 ]
-  [ "$output" = "ACME${TAB}PRD${TAB}acme-app-front-prd${TAB}ec2-user${TAB}203.0.113.10${TAB}22${TAB}ops@acme-cloud.example" ]
+  [ "$output" = "ACME${FS}PRD${FS}acme-app-front-prd${FS}ec2-user${FS}203.0.113.10${FS}22${FS}ops@acme-cloud.example${FS}" ]
 }
 
 @test "inventory_load handles a UTF-8 BOM and CRLF line endings" {
   run inventory_load "$FIXTURES/bom_crlf.csv"
   [ "$status" -eq 0 ]
-  [ "$output" = "ACME${TAB}PRD${TAB}acme-app-front-prd${TAB}ec2-user${TAB}203.0.113.10${TAB}22${TAB}ops@acme-cloud.example" ]
+  [ "$output" = "ACME${FS}PRD${FS}acme-app-front-prd${FS}ec2-user${FS}203.0.113.10${FS}22${FS}ops@acme-cloud.example${FS}" ]
 }
 
 @test "inventory_load uses the port column and falls back to the default" {
   run inventory_load "$FIXTURES/with_port.csv"
   [ "$status" -eq 0 ]
-  [ "${lines[0]}" = "ACME${TAB}PRD${TAB}acme-app-front-prd${TAB}ec2-user${TAB}203.0.113.10${TAB}22${TAB}ops@acme-cloud.example" ]
-  [ "${lines[1]}" = "ACME${TAB}PRD${TAB}acme-bastion${TAB}ec2-user${TAB}203.0.113.30${TAB}2222${TAB}ops@acme-cloud.example" ]
+  [ "${lines[0]}" = "ACME${FS}PRD${FS}acme-app-front-prd${FS}ec2-user${FS}203.0.113.10${FS}22${FS}ops@acme-cloud.example${FS}" ]
+  [ "${lines[1]}" = "ACME${FS}PRD${FS}acme-bastion${FS}ec2-user${FS}203.0.113.30${FS}2222${FS}ops@acme-cloud.example${FS}" ]
 }
 
 @test "inventory_load honours CONSERVERS_DEFAULT_PORT" {
   CONSERVERS_DEFAULT_PORT=2200
   run inventory_load "$FIXTURES/valid.csv"
   [ "$status" -eq 0 ]
-  [[ ${lines[0]} == *"${TAB}2200${TAB}"* ]]
+  [[ ${lines[0]} == *"${FS}2200${FS}"* ]]
+}
+
+@test "inventory_load reads the optional ssh_key column" {
+  run --separate-stderr inventory_load "$FIXTURES/with_key.csv"
+  [ "$status" -eq 0 ]
+  [ "${#lines[@]}" -eq 2 ]
+  [ "${lines[0]}" = "ACME${FS}PRD${FS}acme-app-front-prd${FS}ec2-user${FS}203.0.113.10${FS}22${FS}ops@acme-cloud.example${FS}" ]
+  [ "${lines[1]}" = "ACME${FS}PRD${FS}acme-bastion${FS}ec2-user${FS}203.0.113.30${FS}22${FS}ops@acme-cloud.example${FS}~/.ssh/acme-bastion.pem" ]
+  [[ $stderr == *"line 4 skipped, invalid ssh_key"* ]]
+}
+
+@test "inventory records keep empty fields when read with INVENTORY_FS" {
+  local client env name user address port cloud key
+  IFS=$INVENTORY_FS read -r client env name user address port cloud key \
+    < <(inventory_load "$FIXTURES/with_key.csv" 2>/dev/null)
+  [ "$name" = "acme-app-front-prd" ]
+  [ "$cloud" = "ops@acme-cloud.example" ]
+  [ -z "$key" ]
 }
 
 @test "inventory_load handles quoted quotes, embedded newlines and blank rows" {
   run --separate-stderr inventory_load "$FIXTURES/quoting.csv"
   [ "$status" -eq 0 ]
   [ "${#lines[@]}" -eq 2 ]
-  [ "${lines[0]}" = "ACME${TAB}PRD${TAB}acme \"quoted\"${TAB}ec2-user${TAB}203.0.113.11${TAB}22${TAB}ops@acme-cloud.example" ]
-  [ "${lines[1]}" = "ACME${TAB}PRD${TAB}acme-multi line${TAB}ec2-user${TAB}203.0.113.10${TAB}22${TAB}ops@acme-cloud.example" ]
+  [ "${lines[0]}" = "ACME${FS}PRD${FS}acme \"quoted\"${FS}ec2-user${FS}203.0.113.11${FS}22${FS}ops@acme-cloud.example${FS}" ]
+  [ "${lines[1]}" = "ACME${FS}PRD${FS}acme-multi line${FS}ec2-user${FS}203.0.113.10${FS}22${FS}ops@acme-cloud.example${FS}" ]
   [ -z "$stderr" ]
 }
 
 @test "inventory_load skips invalid rows and reports only line and field" {
   run --separate-stderr inventory_load "$FIXTURES/invalid_rows.csv"
   [ "$status" -eq 0 ]
-  [ "$output" = "ACME${TAB}PRD${TAB}acme-ok${TAB}ec2-user${TAB}203.0.113.10${TAB}22${TAB}ops@acme-cloud.example" ]
+  [ "$output" = "ACME${FS}PRD${FS}acme-ok${FS}ec2-user${FS}203.0.113.10${FS}22${FS}ops@acme-cloud.example${FS}" ]
   [[ $stderr == *"line 3 skipped, invalid user"* ]]
   [[ $stderr == *"line 4 skipped, invalid address"* ]]
   [[ $stderr == *"line 5 skipped, invalid address"* ]]

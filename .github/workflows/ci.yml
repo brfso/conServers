@@ -17,7 +17,7 @@ jobs:
       # Legacy scripts (conservers.sh, install.sh) join this list as they
       # are reworked in #30, #23 and #27.
       - name: Run shellcheck
-        run: shellcheck -x lib/*.sh tests/*.bats
+        run: shellcheck -x lib/*.sh tests/*.bats examples/config
 
   test:
     name: bats (${{ matrix.os }})

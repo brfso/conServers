@@ -1,0 +1,10 @@
+# Inventory data must never be committed (see CONTRIBUTING.md).
+*.csv
+!/examples/*.csv
+!/tests/fixtures/*.csv
+
+# Local configuration and SSH key maps.
+/config
+/config.local
+/keys
+*.pem
