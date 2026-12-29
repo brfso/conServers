@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Legacy scripts (conservers.sh, install.sh) join this list as they
+      # are reworked in #30, #23 and #27.
+      - name: Run shellcheck
+        run: shellcheck -x lib/*.sh tests/*.bats
+
+  test:
+    name: bats (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bats on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y bats
+      - name: Install bats on macOS
+        if: runner.os == 'macOS'
+        run: brew install bats-core
+      - name: Show tool versions
+        run: |
+          bats --version
+          bash --version | head -n 1
+          /bin/bash --version | head -n 1
+      - name: Run tests
+        run: bats --print-output-on-failure tests/
+      # macOS ships bash 3.2 as /bin/bash; the library must keep working there.
+      - name: Run tests with /bin/bash
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bash32"
+          ln -sf /bin/bash "$RUNNER_TEMP/bash32/bash"
+          export PATH="$RUNNER_TEMP/bash32:$PATH"
+          bash --version | head -n 1
+          bats --print-output-on-failure tests/

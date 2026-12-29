@@ -55,5 +55,17 @@ For troubleshoot use:
 $ bash -x conserver.sh [option]
 ```
 
+## Development
+
+Unit tests use [bats-core](https://github.com/bats-core/bats-core) and run on every pull request through GitHub Actions on Linux and macOS.
+
+```
+brew install bats-core shellcheck   # or: sudo apt-get install bats shellcheck
+bats tests/
+shellcheck -x lib/*.sh tests/*.bats
+```
+
+Test fixtures must contain fictitious data only.
+
 ## toDO
 To view,  report bug or request new features, use: https://github.com/brfso/conServers/issues

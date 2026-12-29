@@ -1,0 +1,3 @@
+Conta nuvem,Nome do servidor,cliente,env,user,Endereço,port
+ops@acme-cloud.example,acme-bastion,ACME,PRD,ec2-user,203.0.113.30,2222
+ops@acme-cloud.example,acme-app-front-prd,ACME,PRD,ec2-user,203.0.113.10,

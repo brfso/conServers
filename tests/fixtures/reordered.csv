@@ -1,0 +1,2 @@
+Endereço,user,env,cliente,Nome do servidor,Conta nuvem
+203.0.113.10,ec2-user,PRD,ACME,acme-app-front-prd,ops@acme-cloud.example

@@ -1,0 +1,5 @@
+Conta nuvem,Nome do servidor,cliente,env,user,Endereço
+ops@acme-cloud.example,"acme-multi
+line",ACME,PRD,ec2-user,203.0.113.10
+,,,,,
+ops@acme-cloud.example,"acme ""quoted""",ACME,PRD,ec2-user,203.0.113.11
