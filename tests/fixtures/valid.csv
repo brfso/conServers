@@ -1,0 +1,5 @@
+Conta nuvem,Nome do servidor,cliente,env,user,Endereço
+ops@acme-cloud.example,acme-app-front-prd,ACME,PRD,ec2-user,203.0.113.10
+"ops@acme-cloud.example","acme-app-back-prd, node 2",ACME,PRD,ec2-user,203.0.113.11
+dev@globex.example,globex-db-qas,Globex,QAS,ubuntu,198.51.100.20
+dev@globex.example,globex-api-dev,Globex,DEV,vapp,api.dev.globex.example

@@ -1,0 +1,8 @@
+Conta nuvem,Nome do servidor,cliente,env,user,Endereço
+ops@acme-cloud.example,acme-ok,ACME,PRD,ec2-user,203.0.113.10
+ops@acme-cloud.example,acme-opt,ACME,PRD,-oProxyCommand=touch /tmp/pwned,203.0.113.12
+ops@acme-cloud.example,acme-dash-host,ACME,PRD,ec2-user,-oProxyCommand=id
+ops@acme-cloud.example,acme-bad-ip,ACME,PRD,ec2-user,203.0.113.300
+ops@acme-cloud.example,acme-bad-env,ACME,PROD,ec2-user,203.0.113.13
+ops@acme-cloud.example,acme-space-user,ACME,PRD,ec2 user,203.0.113.14
+ops@acme-cloud.example,,ACME,PRD,ec2-user,203.0.113.15
