@@ -19,6 +19,12 @@
 #
 # Must stay compatible with bash 3.2 (macOS default) and BSD awk.
 
+# This file is meant to be sourced by bash; other shells parse it differently.
+if [ -z "${BASH_VERSION:-}" ]; then
+  echo "conservers: lib/inventory.sh requires bash" >&2
+  return 1
+fi
+
 # Header names, matched case-insensitively. Override them in the config.
 : "${CONSERVERS_COL_CLOUD_ACCOUNT:=Conta nuvem}"
 : "${CONSERVERS_COL_NAME:=Nome do servidor}"

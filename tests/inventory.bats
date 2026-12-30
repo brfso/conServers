@@ -227,3 +227,10 @@ refute() {
   [ "$status" -eq 2 ]
   [[ $stderr == *"cannot read"* ]]
 }
+
+@test "the library refuses to load outside bash" {
+  command -v zsh >/dev/null || skip "zsh not installed"
+  run zsh -c "source '$BATS_TEST_DIRNAME/../lib/inventory.sh'"
+  [ "$status" -eq 1 ]
+  [[ $output == *"requires bash"* ]]
+}

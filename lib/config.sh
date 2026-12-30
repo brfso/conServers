@@ -4,6 +4,12 @@
 #
 # Must stay compatible with bash 3.2 (macOS default) and BSD tools.
 
+# This file is meant to be sourced by bash; other shells parse it differently.
+if [ -z "${BASH_VERSION:-}" ]; then
+  echo "conservers: lib/config.sh requires bash" >&2
+  return 1
+fi
+
 config_dir() {
   printf '%s\n' "${XDG_CONFIG_HOME:-$HOME/.config}/conservers"
 }
