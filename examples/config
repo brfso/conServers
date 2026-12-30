@@ -3,6 +3,14 @@
 # conServers configuration. Copy it to ~/.config/conservers/config.
 # Every setting is optional; the values below are the defaults.
 
+# Spreadsheet used by "conservers sync". Both values come from the sheet URL:
+# https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit#gid=<SHEET_GID>
+# CONSERVERS_SHEET_ID=""
+# CONSERVERS_SHEET_GID=0
+
+# Command that prints a Google access token with Drive read access.
+# CONSERVERS_TOKEN_COMMAND="gcloud auth print-access-token"
+
 # Local inventory, in the spreadsheet layout. Keep it private (chmod 600).
 # CONSERVERS_INVENTORY="$HOME/.config/conservers/servers.csv"
 
