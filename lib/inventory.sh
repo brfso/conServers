@@ -4,14 +4,26 @@
 #
 # The inventory is a CSV file (RFC 4180) with a header row. Columns are
 # matched by header name, so their order does not matter. Each valid row
-# is printed as one tab-separated record:
+# is printed as one record, with fields separated by the ASCII unit
+# separator (0x1F, available as $INVENTORY_FS) so that empty fields
+# survive "IFS=$INVENTORY_FS read":
 #
-#   client  env  name  user  address  port  cloud_account
+#   client  env  name  user  address  port  cloud_account  ssh_key
+#
+# Read records with:
+#
+#   while IFS=$INVENTORY_FS read -r client env name user address port cloud key; do
 #
 # Invalid rows are skipped with a warning on stderr that names the line
 # number and the failing field, never the row contents.
 #
 # Must stay compatible with bash 3.2 (macOS default) and BSD awk.
+
+# This file is meant to be sourced by bash; other shells parse it differently.
+if [ -z "${BASH_VERSION:-}" ]; then
+  echo "conservers: lib/inventory.sh requires bash" >&2
+  return 1
+fi
 
 # Header names, matched case-insensitively. Override them in the config.
 : "${CONSERVERS_COL_CLOUD_ACCOUNT:=Conta nuvem}"
@@ -21,9 +33,12 @@
 : "${CONSERVERS_COL_USER:=user}"
 : "${CONSERVERS_COL_ADDRESS:=Endereço}"
 : "${CONSERVERS_COL_PORT:=port}"
+: "${CONSERVERS_COL_SSH_KEY:=ssh_key}"
 
 : "${CONSERVERS_ALLOWED_ENVS:=PRD QAS DEV}"
 : "${CONSERVERS_DEFAULT_PORT:=22}"
+
+INVENTORY_FS=$'\037'
 
 is_valid_user() {
   local re='^[a-z_][a-z0-9_.-]{0,31}$'
@@ -75,10 +90,15 @@ is_valid_label() {
   [[ $1 =~ $re ]]
 }
 
-# Print "line client env name user address port cloud_account" for every
-# data row of the CSV file, without validation. Fields are separated by
+# An empty key is valid: it means "resolve the key from the config".
+is_valid_key_path() {
+  [[ -z $1 ]] || is_valid_label "$1"
+}
+
+# Print "line client env name user address port cloud_account ssh_key"
+# for every data row of the CSV file, without validation. Fields are separated by
 # the ASCII unit separator (0x1F) so that empty fields survive "read".
-# An empty port column is printed as an empty field. Exits 2 when a
+# Missing optional columns are printed as empty fields. Exits 2 when a
 # required column is missing from the header.
 inventory_extract() {
   # Byte semantics keep the BOM check and header matching locale independent.
@@ -89,7 +109,8 @@ inventory_extract() {
     -v c_env="$CONSERVERS_COL_ENV" \
     -v c_user="$CONSERVERS_COL_USER" \
     -v c_address="$CONSERVERS_COL_ADDRESS" \
-    -v c_port="$CONSERVERS_COL_PORT" '
+    -v c_port="$CONSERVERS_COL_PORT" \
+    -v c_key="$CONSERVERS_COL_SSH_KEY" '
     function norm(s) {
       gsub(/^[ \t]+|[ \t]+$/, "", s)
       return tolower(s)
@@ -142,7 +163,7 @@ inventory_extract() {
       i_cloud = col(c_cloud, 1); i_name = col(c_name, 1)
       i_client = col(c_client, 1); i_env = col(c_env, 1)
       i_user = col(c_user, 1); i_address = col(c_address, 1)
-      i_port = col(c_port, 0)
+      i_port = col(c_port, 0); i_key = col(c_key, 0)
       if (failed) exit 2
       header_done = 1
       next
@@ -151,8 +172,9 @@ inventory_extract() {
       if (rec ~ /^[ \t,]*$/) next
       delete f
       parse(rec, f)
-      printf "%d\037%s\037%s\037%s\037%s\037%s\037%s\037%s\n", start, get(i_client), get(i_env),
-        get(i_name), get(i_user), get(i_address), get(i_port), get(i_cloud)
+      printf "%d\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\n", start,
+        get(i_client), get(i_env), get(i_name), get(i_user), get(i_address),
+        get(i_port), get(i_cloud), get(i_key)
     }
     END {
       if (failed) exit 2
@@ -164,14 +186,14 @@ inventory_extract() {
 # Print the valid records of the inventory file, sorted by client and
 # then by name. Returns 2 when the file cannot be parsed.
 inventory_load() {
-  local file=$1 extracted line client env name user address port cloud bad
+  local file=$1 extracted line client env name user address port cloud key bad
   if [[ ! -r $file ]]; then
     echo "inventory: cannot read $file" >&2
     return 2
   fi
   extracted=$(inventory_extract "$file") || return 2
   [[ -z $extracted ]] && return 0
-  while IFS=$'\037' read -r line client env name user address port cloud; do
+  while IFS=$INVENTORY_FS read -r line client env name user address port cloud key; do
     [[ -z $port ]] && port=$CONSERVERS_DEFAULT_PORT
     bad=""
     is_valid_label "$client" || bad="client"
@@ -180,10 +202,12 @@ inventory_load() {
     is_valid_user "$user" || bad="${bad:+$bad, }user"
     is_valid_address "$address" || bad="${bad:+$bad, }address"
     is_valid_port "$port" || bad="${bad:+$bad, }port"
+    is_valid_key_path "$key" || bad="${bad:+$bad, }ssh_key"
     if [[ -n $bad ]]; then
       echo "inventory: line $line skipped, invalid $bad" >&2
       continue
     fi
-    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$client" "$env" "$name" "$user" "$address" "$port" "$cloud"
-  done <<< "$extracted" | LC_ALL=C sort -t $'\t' -k1,1 -k3,3
+    printf '%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\n' \
+      "$client" "$env" "$name" "$user" "$address" "$port" "$cloud" "$key"
+  done <<< "$extracted" | LC_ALL=C sort -t "$INVENTORY_FS" -k1,1 -k3,3
 }

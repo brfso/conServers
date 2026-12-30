@@ -1,0 +1,4 @@
+Conta nuvem,Nome do servidor,cliente,env,user,Endereço,ssh_key
+ops@acme-cloud.example,acme-bastion,ACME,PRD,ec2-user,203.0.113.30,~/.ssh/acme-bastion.pem
+ops@acme-cloud.example,acme-app-front-prd,ACME,PRD,ec2-user,203.0.113.10,
+ops@acme-cloud.example,acme-bad-key,ACME,PRD,ec2-user,203.0.113.31,-oProxyCommand=id

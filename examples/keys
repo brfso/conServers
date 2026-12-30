@@ -1,0 +1,4 @@
+# SSH key per cloud account. Copy it to ~/.config/conservers/keys.
+# Format: <cloud account> <key path>
+ops@acme-cloud.example ~/.ssh/acme.pem
+dev@globex.example     ~/.ssh/globex.pem
