@@ -14,9 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      # install.sh joins this list once it is reworked in #30 and #23.
       - name: Run shellcheck
-        run: shellcheck -x conservers.sh lib/*.sh tests/*.bats examples/config
+        run: shellcheck -x conservers.sh install.sh lib/*.sh tests/*.bats examples/config
 
   test:
     name: bats (${{ matrix.os }})
@@ -49,3 +48,25 @@ jobs:
           export PATH="$RUNNER_TEMP/bash32:$PATH"
           bash --version | head -n 1
           bats --print-output-on-failure tests/
+
+  install-linux:
+    name: install (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: System install with dependencies
+        run: ./install.sh
+      - name: Run the installed command
+        run: |
+          conservers --help
+          conservers.sh --help
+      - name: Install again
+        run: ./install.sh
+      - name: Uninstall
+        run: |
+          ./install.sh --uninstall
+          ! command -v conservers
+      - name: User install without sudo
+        run: |
+          ./install.sh --user --no-deps
+          "$HOME/.local/bin/conservers" --help

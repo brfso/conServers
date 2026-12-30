@@ -12,15 +12,30 @@ The inventory is a CSV export of the team spreadsheet. conServers groups the ser
 4. The inventory CSV (see [Inventory](#inventory))
 	
 ## How to Install
-The `install.sh` should be used to install `conServers` and requirements. 
+
 ```
-cd ~/
-wget https://github.com/brfso/conServers/archive/master.zip
-unzip conServers-master.zip
-cd $PWD/conServers-master/
+git clone https://github.com/brfso/conServers.git
+cd conServers
 ./install.sh
 ```
-	
+
+The installer:
+
+- installs missing dependencies (`curl`, `openssh-client`, and optionally `zenity`) with `apt-get` on Debian and Ubuntu, or `zenity` with Homebrew on macOS. On other distributions it lists what to install by hand.
+- installs `conservers` to `/usr/local/bin` and its libraries to `/usr/local/share/conservers`, using `sudo` only when needed. `conservers.sh` stays available as an alias.
+- creates `~/.config/conservers/config` from the example, and never overwrites an existing one.
+
+It is safe to run again to upgrade. Run it as your user, not with `sudo`, so the user config goes to your home directory.
+
+Options:
+
+```
+--user           Install for the current user only, in ~/.local (no sudo)
+--prefix DIR     Install under DIR (default: /usr/local)
+--no-deps        Do not install missing packages
+--uninstall      Remove conServers (the user config is kept)
+```
+
 ## How to Use
 
 1. Get the inventory with `conservers.sh sync` (see [Syncing the inventory](#syncing-the-inventory)).
@@ -114,7 +129,7 @@ Unit tests use [bats-core](https://github.com/bats-core/bats-core) and run on ev
 ```
 brew install bats-core shellcheck   # or: sudo apt-get install bats shellcheck
 bats tests/
-shellcheck -x conservers.sh lib/*.sh tests/*.bats examples/config
+shellcheck -x conservers.sh install.sh lib/*.sh tests/*.bats examples/config
 ```
 
 Test fixtures must contain fictitious data only.

@@ -47,7 +47,7 @@ Run these before opening a pull request:
 
 ```
 bats tests/
-shellcheck -x conservers.sh lib/*.sh tests/*.bats examples/config
+shellcheck -x conservers.sh install.sh lib/*.sh tests/*.bats examples/config
 ```
 
 CI runs the same checks on Linux and macOS for every pull request. Test fixtures must contain fictitious data only.
