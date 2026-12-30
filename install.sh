@@ -23,6 +23,9 @@ bundle install
 echo "Copy files and set permissions" 
 sudo cp $PWD/conservers.sh /usr/local/bin/
 sudo chmod +rx /usr/local/bin/conservers.sh
+sudo mkdir -p /usr/local/share/conservers/lib
+sudo cp "$PWD"/lib/*.sh /usr/local/share/conservers/lib/
+sudo chmod -R a+rX /usr/local/share/conservers
 sudo cp $PWD/conservers.config /etc/
 sudo chmod +r /etc/conservers.config
 sudo cp $PWD/getServers.rb /usr/local/bin/

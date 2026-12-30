@@ -1,15 +1,15 @@
 # conServers.sh
-Script used to list servers from `HTML` page.
+Pick a server from a local inventory and connect to it with ssh.
 
-## How it's works
-This is script list all server from html page with table (<td>) and automatc connect in selected server.
+## How it works
+The inventory is a CSV export of the team spreadsheet. conServers groups the servers by client, shows a menu (terminal or zenity) and opens an ssh session, or copies files with scp, using the right user, port and SSH key.
 
 ## Requirements
 
 1. Linux or MacOSX
-2. Ruby with bundle (gem install bundle)
-2. SSH RSA Key to connect on Server
-3. HTML Page with table (Company | Hostname or ip Address| user| port | alias )
+2. bash, ssh and scp; zenity for the graphical menu
+3. SSH keys for the servers
+4. The inventory CSV (see [Inventory](#inventory))
 	
 ## How to Install
 The `install.sh` should be used to install `conServers` and requirements. 
@@ -23,37 +23,29 @@ cd $PWD/conServers-master/
 	
 ## How to Use
 
-1. Set SSH Key in SSH_KEY in /etc/conservers.config
-2. Configure Page to connect (url) in /etc/conservers.config
-3. Execute conServers.sh
+1. Save the spreadsheet as CSV to `~/.config/conservers/servers.csv` and run `chmod 600` on it (see [Inventory](#inventory)).
+2. Optionally map SSH keys per cloud account in `~/.config/conservers/keys`.
+3. Run the command:
 
-`$ conservers.sh`
-		
-### To Update Server List	
-To update server list from html page, execute with option `-u` or `--update`
-
-```bash
-$ conserver.sh --update
+```
+$ conservers.sh            # pick a client, then a server
+$ conservers.sh front      # only servers whose name contains "front"
+$ conservers.sh web1       # connect right away when a server is named exactly "web1"
+$ conservers.sh --gui      # graphical menu, requires zenity
 ```
 
-### Help and Troubleshoot
-For help, usage: 
-```
-$ conserver.sh -h
-Usage:  conserver [OPTIONS]
-
-conServer
+After an ssh session ends, the server menu comes back; choose `Back` or `Quit` to leave it.
 
 Options:
- -u,   --update        Update Server List
- -gm, --gui-mode      Use GUI Mode
- -h,   --help          Displays usage info
+
+```
+-g, --gui     Use the graphical interface (requires zenity)
+-h, --help    Show this help
 ```
 
-For troubleshoot use:
-```
-$ bash -x conserver.sh [option]
-```
+`--update` was removed in 0.2.0 together with the HTML page source. A `sync` command that downloads the spreadsheet is planned.
+
+To print the ssh or scp command instead of running it, set `CONSERVERS_DRY_RUN=1`.
 
 ## Inventory
 
@@ -89,7 +81,7 @@ Unit tests use [bats-core](https://github.com/bats-core/bats-core) and run on ev
 ```
 brew install bats-core shellcheck   # or: sudo apt-get install bats shellcheck
 bats tests/
-shellcheck -x lib/*.sh tests/*.bats examples/config
+shellcheck -x conservers.sh lib/*.sh tests/*.bats examples/config
 ```
 
 Test fixtures must contain fictitious data only.

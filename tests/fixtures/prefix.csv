@@ -1,0 +1,5 @@
+Conta nuvem,Nome do servidor,cliente,env,user,Endereço
+ops@acme-cloud.example,web10,ACME,PRD,ec2-user,203.0.113.110
+ops@acme-cloud.example,web1,ACME,PRD,ec2-user,203.0.113.101
+ops@acme-cloud.example,web1-dev,ACME,DEV,ec2-user,203.0.113.201
+ops@acme-cloud.example,web-bad,ACME,PRD,-oProxyCommand=id,203.0.113.250
