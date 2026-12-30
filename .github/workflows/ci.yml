@@ -14,10 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      # Legacy scripts (conservers.sh, install.sh) join this list as they
-      # are reworked in #30, #23 and #27.
+      # install.sh joins this list once it is reworked in #30 and #23.
       - name: Run shellcheck
-        run: shellcheck -x lib/*.sh tests/*.bats examples/config
+        run: shellcheck -x conservers.sh lib/*.sh tests/*.bats examples/config
 
   test:
     name: bats (${{ matrix.os }})
