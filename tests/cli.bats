@@ -25,6 +25,12 @@ use_inventory() {
   chmod 600 "$CONF_DIR/servers.csv"
 }
 
+# stat flags differ between BSD and GNU; the ls mode string does not.
+# shellcheck disable=SC2012
+mode_of() {
+  ls -ld "$1" | cut -c1-10
+}
+
 ssh_line() {
   printf 'ssh -i %s -p 22 -- %s \n' "$HOME/.ssh/id_rsa" "$1"
 }
@@ -42,10 +48,10 @@ ssh_line() {
   [[ $stderr == *"unknown option: --bogus"* ]]
 }
 
-@test "--update explains that it was removed" {
+@test "--update points to the sync command" {
   run --separate-stderr "$CLI" --update
   [ "$status" -eq 1 ]
-  [[ $stderr == *"--update was removed"* ]]
+  [[ $stderr == *"--update was replaced by: conservers.sh sync"* ]]
 }
 
 @test "a missing inventory tells where to put it" {
@@ -53,6 +59,7 @@ ssh_line() {
   run --separate-stderr "$CLI"
   [ "$status" -eq 1 ]
   [[ $stderr == *"no inventory at $CONF_DIR/servers.csv"* ]]
+  [[ $stderr == *"conservers.sh sync"* ]]
 }
 
 @test "an inventory without valid rows fails" {
@@ -155,4 +162,20 @@ ssh_line() {
   run --separate-stderr "$BATS_TEST_TMPDIR/bin/conservers" front
   [ "$status" -eq 0 ]
   [ "$output" = "$(ssh_line ec2-user@203.0.113.10)" ]
+}
+
+@test "sync --from-file installs the inventory with mode 600" {
+  rm "$CONF_DIR/servers.csv"
+  run --separate-stderr "$CLI" sync --from-file "$FIXTURES/valid.csv"
+  [ "$status" -eq 0 ]
+  [ "$output" = "Inventory updated: 4 servers, 2 clients, 0 rows skipped." ]
+  [ "$(mode_of "$CONF_DIR/servers.csv")" = "-rw-------" ]
+  run --separate-stderr "$CLI" front
+  [ "$output" = "$(ssh_line ec2-user@203.0.113.10)" ]
+}
+
+@test "-- lets sync be used as a filter" {
+  run --separate-stderr "$CLI" -- sync
+  [ "$status" -eq 1 ]
+  [[ $stderr == *'no server matches "sync"'* ]]
 }

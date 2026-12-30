@@ -39,12 +39,15 @@ config_load
 . "$LIB_DIR/inventory.sh"
 # shellcheck source=lib/connect.sh
 . "$LIB_DIR/connect.sh"
+# shellcheck source=lib/sync.sh
+. "$LIB_DIR/sync.sh"
 
 PROGRAM=$(basename "$0")
 
 usage() {
   cat <<END
 Usage: $PROGRAM [OPTIONS] [FILTER]
+       $PROGRAM sync [--from-file FILE]
 
 Pick a server from the inventory and connect to it with ssh.
 
@@ -52,9 +55,14 @@ With FILTER, only servers whose name contains FILTER (ignoring case) are
 listed. A single match, or a server named exactly FILTER, connects right
 away.
 
+Commands:
+  sync          Update the inventory from the spreadsheet (see: sync --help)
+
 Options:
   -g, --gui     Use the graphical interface (requires zenity)
   -h, --help    Show this help
+
+Use "$PROGRAM -- sync" to filter by the text "sync".
 
 Inventory: $CONSERVERS_INVENTORY
 END
@@ -180,12 +188,17 @@ gui_main() {
 
 main() {
   local gui=false filter="" rec matches=()
+  if [[ ${1:-} == sync ]]; then
+    shift
+    sync_main "$@"
+    return
+  fi
   while [[ $# -gt 0 ]]; do
     case $1 in
       -g|-gui|--gui|--gui-mode) gui=true ;;
       -h|--help) usage; exit 0 ;;
       -u|--update)
-        die "--update was removed; save the spreadsheet as CSV to $CONSERVERS_INVENTORY (a sync command is planned)"
+        die "--update was replaced by: $PROGRAM sync"
         ;;
       --) shift; break ;;
       -*) usage >&2; die "unknown option: $1" ;;
@@ -199,7 +212,7 @@ main() {
   fi
 
   [[ -r $CONSERVERS_INVENTORY ]] ||
-    die "no inventory at $CONSERVERS_INVENTORY; save the spreadsheet there as CSV and run: chmod 600 $CONSERVERS_INVENTORY"
+    die "no inventory at $CONSERVERS_INVENTORY; run: $PROGRAM sync (or $PROGRAM sync --from-file <csv>)"
   config_check_private "$CONSERVERS_INVENTORY" || true
 
   RECORDS=()

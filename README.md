@@ -23,7 +23,7 @@ cd $PWD/conServers-master/
 	
 ## How to Use
 
-1. Save the spreadsheet as CSV to `~/.config/conservers/servers.csv` and run `chmod 600` on it (see [Inventory](#inventory)).
+1. Get the inventory with `conservers.sh sync` (see [Syncing the inventory](#syncing-the-inventory)).
 2. Optionally map SSH keys per cloud account in `~/.config/conservers/keys`.
 3. Run the command:
 
@@ -43,7 +43,13 @@ Options:
 -h, --help    Show this help
 ```
 
-`--update` was removed in 0.2.0 together with the HTML page source. A `sync` command that downloads the spreadsheet is planned.
+Commands:
+
+```
+sync [--from-file FILE]   Update the inventory from the spreadsheet
+```
+
+`--update` and the HTML page source were replaced by `sync` in 0.2.0. Use `conservers.sh -- sync` to filter servers by the text "sync".
 
 To print the ssh or scp command instead of running it, set `CONSERVERS_DRY_RUN=1`.
 
@@ -73,6 +79,33 @@ Files, all under `~/.config/conservers/` (see `examples/`):
 The SSH key for a server comes from its `ssh_key` column, then from the `keys` file, then from `CONSERVERS_SSH_KEY` (default `~/.ssh/id_rsa`).
 
 The inventory holds client data, so never commit it: `.gitignore` excludes every `*.csv` except the fictitious examples and test fixtures.
+
+## Syncing the inventory
+
+`conservers.sh sync` downloads the spreadsheet as CSV, validates it and replaces `~/.config/conservers/servers.csv` (mode 600). If the download or the validation fails, the current inventory is kept.
+
+The spreadsheet stays private. The download uses your own Google account through the Google Cloud CLI:
+
+1. Install the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) (`brew install --cask google-cloud-sdk` on macOS).
+2. Sign in with Drive access: `gcloud auth login --enable-gdrive-access`
+3. Copy the IDs from the spreadsheet URL, `https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit#gid=<SHEET_GID>`, into `~/.config/conservers/config`:
+
+   ```
+   CONSERVERS_SHEET_ID="<SHEET_ID>"
+   CONSERVERS_SHEET_GID=<SHEET_GID>
+   ```
+
+4. Run `conservers.sh sync`.
+
+To use another way of getting a token, set `CONSERVERS_TOKEN_COMMAND` to any command that prints a Google access token with Drive read access.
+
+Without the Google Cloud CLI, save the sheet as CSV from the browser (File > Download > Comma-separated values) and import it:
+
+```
+$ conservers.sh sync --from-file ~/Downloads/<file>.csv
+```
+
+Publish-to-web links and API keys are not supported, because anyone with the link could read the inventory.
 
 ## Development
 
